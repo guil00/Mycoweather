@@ -1,4 +1,4 @@
-# MycoWeather Brasil — v1.1
+# MycoWeather Brasil — v1.2
 
 Painel meteorológico estático para observação micológica geral. Sem API key, servidor próprio ou dependências externas.
 
@@ -27,3 +27,13 @@ O histórico contém estimativas de modelos meteorológicos, não medições de 
 Open-Meteo (CC BY 4.0; agregações e visualização pelo aplicativo): https://open-meteo.com/
 Documentação: https://open-meteo.com/en/docs e https://open-meteo.com/en/docs/geocoding-api
 GitHub Pages: https://docs.github.com/pt/pages/getting-started-with-github-pages
+
+## Versão 1.2: índice experimental do grupo de referência
+
+Acrescenta um painel independente, restrito a quatro espécies lignícolas não psicoativas: Lentinus crinitus, Trametes versicolor, Schizophyllum commune e Trametes sanguinea. Não há seleção de outros táxons.
+
+O classificador utiliza um modelo de regressão logística regularizada e balanceada, ajustado a variáveis meteorológicas de dias com registros públicos de grau de pesquisa do iNaturalist e dias de referência sem registro, em células geográficas agregadas no Brasil durante 2024–2025. A meteorologia histórica é do Open-Meteo (ERA5-Seamless). Para cada data, o modelo considera mín/máx do ar, umidade diária, precipitação, ET₀, radiação, vento máximo e balanço climático dos sete dias completos anteriores.
+
+Classes "Muito baixa" a "Muito alta" são os quintis do escore relativo à distribuição de referência, NÃO probabilidades de ocorrência. Dias sem registro não representam ausência de fungos. O painel não infere outras espécies, não apresenta locais de observações nem recomenda momentos de coleta. A avaliação temporal usa o ano de 2025 como teste após o ajuste em 2024; depois o modelo é ajustado em ambos os anos para a versão distribuída. Se a AUC for inferior a 0,55, se faltarem dados ou se houver extrapolação excessiva, o painel não mostra classificação. A validação não é municipal.
+
+O arquivo model.js contém apenas parâmetros e metadados agregados, sem dados individuais das observações. O painel não usa o modelo em modo ilustrativo.

@@ -47,7 +47,7 @@ details.card[open]>summary{margin-bottom:15px}
 </style>
 </head>
 <body>
-<header><div class="head"><span class="mark" aria-hidden="true">MW</span><div><div class="brand">MycoWeather</div><div class="tagline">Meteorologia &amp; micologia geral</div></div><div class="version">Brasil · v1.1</div></div></header>
+<header><div class="head"><span class="mark" aria-hidden="true">MW</span><div><div class="brand">MycoWeather</div><div class="tagline">Meteorologia &amp; micologia geral</div></div><div class="version">Brasil · v1.2</div></div></header>
 <main>
   <form id="cityForm" class="toolbar">
     <div class="searchWrap"><label for="cityInput">Cidade brasileira</label><div class="inputrow"><input id="cityInput" type="search" autocomplete="off" placeholder="Ex.: Nova Mutum, Mato Grosso" required minlength="2"><button class="btn" id="searchBtn" type="submit">Buscar</button></div><div id="cityResults" class="results" aria-live="polite"></div></div>
@@ -58,10 +58,10 @@ details.card[open]>summary{margin-bottom:15px}
   <div id="dashboard" class="hidden">
     <div class="meta"><div><h1 id="location"></h1><p id="updated"></p></div><span class="tag" id="dataTag"></span></div>
     <div class="hero">
-      <section class="card status" id="statusCard" aria-labelledby="statusHeading">
-        <div class="overline" id="statusHeading">Contexto ambiental integrado · hoje</div>
-        <h2 id="envStatus"></h2><p id="envExplain"></p>
-        <div class="status-note" id="statusNote">Comparação meteorológica experimental com o último mês; não é uma probabilidade de ocorrência de fungos.</div>
+      <section class="card status" id="panelCard" aria-labelledby="statusHeading">
+        <div class="overline" id="statusHeading">Associação climática a registros · hoje</div>
+        <h2 id="panelStatus">Carregando</h2><p id="panelExplain"></p>
+        <div class="status-note" id="panelNote">Índice experimental, limitado às quatro espécies de referência; não é uma probabilidade de encontro.</div>
       </section>
       <section class="card rain-card" aria-label="Precipitação de hoje">
         <h2>Chance de chuva hoje</h2>
@@ -70,6 +70,9 @@ details.card[open]>summary{margin-bottom:15px}
         <div class="rain-sub"><span>Volume previsto</span><strong id="rainToday">—</strong></div>
       </section>
     </div>
+    <section class="card section status" id="statusCard">
+      <div class="overline">Contexto meteorológico</div><h2 id="envStatus"></h2><p id="envExplain"></p><div class="status-note" id="statusNote"></div>
+    </section>
     <section class="card section">
       <div class="sectionhead"><h2>Fatores ambientais</h2></div>
       <div class="factor-list">
@@ -94,14 +97,24 @@ details.card[open]>summary{margin-bottom:15px}
       <div class="tablewrap"><table><caption class="sr">Dados diários do período consultado</caption><thead><tr><th>Data</th><th>Chuva (mm)</th><th>Prob. máx. (%)</th><th>Mín. (°C)</th><th>Máx. (°C)</th><th>Umidade (%)</th><th>ET₀ (mm)</th><th>Tipo</th></tr></thead><tbody id="tableBody"></tbody></table></div>
       <p class="note">Nenhum dos indicadores representa medição direta no local. A previsão meteorológica fica mais incerta com o aumento do horizonte.</p>
     </details>
-    <details class="card section"><summary>Como o contexto é calculado</summary><p class="note">Síntese de condições hídricas e potencial de secagem em comparação com o histórico meteorológico dos últimos 30 dias. Combina umidade atual do ar e solo, balanço entre precipitação e evapotranspiração, radiação e vento. A temperatura é apresentada como contexto térmico, pois não há uma faixa universal de frutificação. Não há modelo biológico, previsão de ocorrência ou recomendação de procura.</p></details>
+    <details class="card section"><summary>Grupo de referência e validade do índice</summary>
+        <p class="note">Este índice compara o clima atual com registros públicos de quatro macrofungos lignícolas não psicoativos. Ele não representa toda a micobiota nem a chance de encontrar cogumelos. Espécies com ecologias diferentes não devem ser inferidas a partir deste grupo.</p>
+        <ul class="note">
+          <li><em>Lentinus crinitus</em></li><li><em>Trametes versicolor</em></li><li><em>Schizophyllum commune</em></li><li><em>Trametes sanguinea</em></li>
+        </ul>
+        <p id="modelStats" class="note"></p>
+        <p class="note">Os registros são observações oportunísticas, não amostragem em campo padronizada. Um dia sem registro não significa ausência de fungos, e a data do registro não comprova o início da frutificação. A associação meteorológica também não comprova causalidade. Nenhuma coordenada de observação é exibida. Não utilize o índice para identificar ou avaliar comestibilidade.</p>
+        <p class="note">Fontes: <a href="https://www.inaturalist.org/" target="_blank" rel="noopener">iNaturalist</a> (observações de grau de pesquisa; quatro táxons fixos) e <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather</a>. As classes são quintis da distribuição do modelo nos dias de referência, sem interpretação probabilística.</p>
+    </details>
+    <details class="card section"><summary>Como o contexto meteorológico é calculado</summary><p class="note">Síntese de condições hídricas e potencial de secagem em comparação com o histórico meteorológico dos últimos 30 dias. Combina umidade atual do ar e solo, balanço entre precipitação e evapotranspiração, radiação e vento. A temperatura é apresentada como contexto térmico, pois não há uma faixa universal de frutificação. Não há modelo biológico, previsão de ocorrência ou recomendação de procura.</p></details>
   </div>
   <footer class="footer">Dados meteorológicos e geocodificação: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Agregações e apresentação: MycoWeather. Uso recreativo e educativo; não serve para identificar fungos ou avaliar segurança de consumo. Atualização enquanto a página estiver aberta.</footer>
 </main>
+<script src="model.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), nf=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:1}), fmt=(n,u="")=>Number.isFinite(n)?nf.format(n)+(u?" "+u:""):"—";
-const STORAGE="mycoweather.city.v1", CACHE="mycoweather.cache.v11";
+const STORAGE="mycoweather.city.v1", CACHE="mycoweather.cache.v12";
 let place=null, payload=null, mode="live", fetchedAt=null, chartPeriod="14f", requestId=0, searchId=0;
 const existingCity=()=>{try{return JSON.parse(localStorage.getItem(STORAGE))}catch{return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -220,11 +233,35 @@ function makeRows(j){
   const today=j.current.time.slice(0,10),d=j.daily,h=dailyHum(j);
   return d.time.map((date,i)=>({date,precip:d.precipitation_sum?.[i]??null,min:d.temperature_2m_min?.[i]??null,max:d.temperature_2m_max?.[i]??null,rh:h[date]??null,eto:d.et0_fao_evapotranspiration?.[i]??null,solar:d.shortwave_radiation_sum?.[i]??null,chance:d.precipitation_probability_max?.[i]??null,wind:d.wind_speed_10m_max?.[i]??null,type:date===today?"Hoje":date<today?"Histórico":"Previsão"}))
 }
+function panelEstimate(j,rows){
+  const model=typeof MYCO_PANEL_MODEL!=="undefined"?MYCO_PANEL_MODEL:null;
+  if(!model||!Array.isArray(model.weights)||model.featureCount!==8)return {level:null,label:"Modelo indisponível",description:"Não foi possível carregar os parâmetros do grupo de referência."};
+  if(model.auc2025<.55)return {level:null,label:"Evidência insuficiente",description:"O desempenho histórico não sustentou uma classificação confiável para o grupo de referência."};
+  const d=rows.find(r=>r.type==="Hoje"),past=rows.filter(r=>r.type==="Histórico").slice(-7);
+  if(!d)return {level:null,label:"Dados insuficientes",description:"A previsão de hoje está indisponível."};
+  const f=[d.min,d.max,d.rh,d.precip,d.eto,d.solar,d.wind,waterBalance(past)];
+  if(f.some(x=>!Number.isFinite(x)))return {level:null,label:"Dados insuficientes",description:"Uma ou mais variáveis necessárias ao modelo estão ausentes."};
+  const outside=f.filter((x,i)=>x<model.weatherMin[i]||x>model.weatherMax[i]).length;
+  if(outside>2)return {level:null,label:"Fora do domínio do modelo",description:"As condições atuais extrapolam muito os dados meteorológicos usados para treinamento."};
+  const logit=model.intercept+f.reduce((acc,x,i)=>acc+((x-model.mean[i])/model.scale[i])*model.weights[i],0);
+  const level=model.cutoffs.filter(t=>logit>t).length;
+  const labels=["Muito baixa","Baixa","Moderada","Alta","Muito alta"];
+  return {level,label:labels[level],description:"Associação climática relativa a registros das quatro espécies de referência. Não estima a chance de encontrar outros fungos."};
+}
+function renderPanel(j,rows){
+  const model=typeof MYCO_PANEL_MODEL!=="undefined"?MYCO_PANEL_MODEL:null;
+  const p=mode==="demo"?{level:null,label:"Exemplo ilustrativo",description:"O modelo não é calculado com meteorologia fictícia."}:panelEstimate(j,rows);
+  $("panelStatus").textContent=p.label;$("panelExplain").textContent=p.description;
+  $("panelCard").dataset.level=p.level===null?"none":String(p.level);
+  $("panelNote").textContent="Apenas o grupo de referência. "+(model&&model.auc2025<.65?"Baixa capacidade discriminativa no teste histórico (AUC "+String(model.auc2025).replace(".",",")+"). ":"")+"Não é probabilidade de encontro.";
+  $("modelStats").textContent=model?"Referência "+model.period[0]+" a "+model.period[1]+": "+model.observationDays+" dias com registros em "+model.trainingCells+" células regionais, "+model.comparisonDays+" dias meteorológicos de comparação. AUC em teste temporal de 2025: "+String(model.auc2025).replace(".",",")+" (0,5 equivale à discriminação ao acaso; 1,0 à perfeita). Modelo nacional, não validado para o município.":"Parâmetros do modelo indisponíveis.";
+}
 function render(){
   if(!payload||!place)return;
   const j=payload,c=j.current,rows=makeRows(j),today=rows.find(r=>r.type==="Hoje"),past=rows.filter(r=>r.type==="Histórico").slice(-7),cl=environmentContext(j,rows);
   $("location").textContent=labelPlace(place);$("dataTag").textContent=mode==="demo"?"Exemplo fictício":mode==="cached"?"Consulta salva":"Dados consultados";$("dataTag").classList.toggle("demo",mode!=="live");
   $("updated").textContent=mode==="demo"?"Valores simulados — não representam o tempo real":"Horário do dado: "+dateLabel(c.time)+" às "+c.time.slice(11,16)+" · "+(j.timezone||"hora local");
+  renderPanel(j,rows);
   $("envStatus").textContent=cl.label;$("envExplain").textContent=cl.description;
   $("statusCard").dataset.level=cl.level===null?"none":String(cl.level);
   $("statusNote").textContent="Comparação experimental com os últimos 30 dias ("+cl.available+"/3 dimensões ambientais disponíveis). Não representa chance de ocorrência de fungos.";
